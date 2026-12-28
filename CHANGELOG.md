@@ -5,6 +5,12 @@ versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+### Adicionado
+- **`Emissor.emitir(ver_aplic=)`.** O `verAplic` da DPS identifica o aplicativo que a emitiu, e o
+  `montar_dps` já o aceitava, mas o `emitir` não o repassava: toda DPS enviada saía com o da lib
+  (`PyNFSeNacional-0.1`). Sem o parâmetro, nada muda. Mais de 20 caracteres (ou vazio) é
+  `ConfigError` antes do envio, em vez da recusa de esquema E1235.
+
 ## [1.13.2] - 2026-12-23
 
 ### Corrigido

@@ -188,7 +188,8 @@ class Emissor:
                numero: str | None = None, serie: str = "1",
                comercio_exterior: dict[str, Any] | None = None,
                imovel: dict[str, Any] | None = None,
-               competencia: date | str | None = None) -> Nota:
+               competencia: date | str | None = None,
+               ver_aplic: str | None = None) -> Nota:
         """Emite uma NFS-e. Pipeline (cada etapa é um módulo):
             1. montar a DPS (dps.montar_dps)        — lógica fiscal
             2. assinar (assinatura.assinar_dps)     — XMLDSIG
@@ -201,6 +202,8 @@ class Emissor:
         ajustes da base, como o redutor social (§23; ver `montar_dps`).
         `competencia`: o `dCompet` da nota — `date` ou "AAAA-MM-DD". None = hoje em Brasília. Serve
         para a nota do mês anterior emitida depois da virada; no futuro, é recusada.
+        `ver_aplic`: o `verAplic` da DPS — o aplicativo que a emitiu (até 20 caracteres, E1235).
+        None = `dps.VER_APLIC`, o da lib.
 
         Antes de montar a DPS, valida config + tomador (E-codes determinísticos) e
         levanta `ConfigError` — não adianta assinar/enviar uma DPS que o SEFIN vai rejeitar.
@@ -221,6 +224,8 @@ class Emissor:
         d_comp, erro_comp = relogio.ler_competencia(competencia)
         if erro_comp:
             problemas.append(erro_comp)
+        if ver_aplic is not None and not 0 < len(ver_aplic) <= 20:
+            problemas.append(f"ver_aplic deve ter de 1 a 20 caracteres (E1235): {ver_aplic!r}")
         try:
             if dps.valor_decimal(valor) <= 0:
                 problemas.append("valor do serviço deve ser maior que zero")
@@ -271,7 +276,7 @@ class Emissor:
             xml = dps.montar_dps(self.cfg, numero=numero, valor=valor, descricao=descricao,
                                  tomador=tomador, ambiente=self.ambiente, serie=serie,
                                  comercio_exterior=comercio_exterior, imovel=imovel,
-                                 leiaute=leiaute, d_comp=d_comp)
+                                 leiaute=leiaute, d_comp=d_comp, ver_aplic=ver_aplic)
             xml_assinado = assinatura.assinar_dps(
                 xml, pkcs12_data=self._pkcs12(), senha=self.cfg.certificado.senha,
             )

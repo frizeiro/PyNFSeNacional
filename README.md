@@ -120,6 +120,7 @@ nota = emissor.emitir(                              # monta DPS → assina → e
     descricao="Sessão de psicoterapia",
     tomador={"cpf_cnpj": "00000000000", "nome": "Fulano de Tal"},
     # competencia="2026-11-30",                     # opcional: a nota do mês anterior (default: hoje)
+    # ver_aplic="MeuSistema-2.4",                   # opcional: o verAplic da DPS (até 20 caracteres)
 )
 
 print(nota.emitida, nota.numero_nfse, nota.chave_acesso)

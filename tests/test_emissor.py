@@ -115,6 +115,38 @@ def test_emitir_aceita_float_str_e_decimal(emissor, monkeypatch):
         assert _emitir(emissor, monkeypatch, fake, valor=valor).emitida
 
 
+class FakeSefinGuardaDps(FakeSefin):
+    def emitir(self, xml):
+        self.dps_enviada = xml
+        return super().emitir(xml)
+
+
+def _ver_aplic_enviado(fake):
+    return etree.fromstring(fake.dps_enviada.encode()).findtext(".//{*}verAplic")
+
+
+def test_emitir_ver_aplic_vai_na_dps(emissor, monkeypatch):
+    fake = FakeSefinGuardaDps(resp=_ok())
+    assert _emitir(emissor, monkeypatch, fake, ver_aplic="MeuSistema-2.4").emitida
+    assert _ver_aplic_enviado(fake) == "MeuSistema-2.4"
+
+
+def test_emitir_sem_ver_aplic_usa_o_da_lib(emissor, monkeypatch):
+    from pynfsenacional.dps import VER_APLIC
+
+    fake = FakeSefinGuardaDps(resp=_ok())
+    _emitir(emissor, monkeypatch, fake)
+    assert _ver_aplic_enviado(fake) == VER_APLIC
+
+
+@pytest.mark.parametrize("ver_aplic", ["", "X" * 21])
+def test_emitir_ver_aplic_fora_do_tamanho_para_antes_da_rede(emissor, monkeypatch, ver_aplic):
+    fake = FakeSefin(resp=_ok())
+    with pytest.raises(ConfigError, match="E1235"):
+        _emitir(emissor, monkeypatch, fake, ver_aplic=ver_aplic)
+    assert fake.verificados == [] and fake.emitiu is None
+
+
 @pytest.mark.parametrize("valor", [0, "0,00", -5, "abc"])
 def test_emitir_valor_invalido_para_antes_da_rede(emissor, monkeypatch, valor):
     fake = FakeSefin(resp=_ok())
